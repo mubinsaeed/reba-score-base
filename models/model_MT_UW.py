@@ -75,7 +75,7 @@ class gcnEdtcnREBA_emb(nn.Module):
         x_reg, _ = self.LSTM1(torch.tanh(self.ln2(torch.cat([x, F.softmax(classification_score)], dim=2))))
         regression_output = self.l_regression(x_reg)
 
-        return classification_score, regression_output
+        return 0, regression_output
 
 
 ########################################################

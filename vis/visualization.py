@@ -36,7 +36,7 @@ classes = [
 
 # base
 EXP_name = 'base'
-CHECKPOINT_PATH =  ('../run/outputs/UW/checkpoints/0.0005_MTL-Emb_output.pt')
+CHECKPOINT_PATH =  ('../run/exp1-outputs-auth-nochange/UW/checkpoints/0.001_MTL-Emb_output.pt')
 checkpoint = torch.load(CHECKPOINT_PATH)
 n_nodes = [50, 50, 50, 50]
 model = gcnEdtcnREBA_emb(hidden=n_nodes, kernel_size=4).cuda()
@@ -82,9 +82,9 @@ def plot_multiple_predictions_vs_gt(gt_lists, pred_lists):
 listpred_for_CM, labellist, flat_listpred_for_CM, label_gt, label_pred, reba_gt, reba_pred, result, coef_list, EDIT, OVERLAP_F1, MSE = eval(model)
 
 # Results
-res = []
-for k in result.keys():
-    res.append(100*result[k])
+#res = []
+#for k in result.keys():
+ #   res.append(100*result[k])
 
 plot_multiple_predictions_vs_gt(reba_gt,reba_pred)
 
@@ -96,11 +96,7 @@ print('mean(Corr): \n', np.mean(coef_list))
 print('std(Corr): \n', np.std(coef_list))
 print('meanEdit: ' + str(round(np.mean(EDIT), 4)))
 print('stdEdit: ' + str(round(np.std(EDIT), 4)))
-print('meanF1: ' + str(round(np.mean(OVERLAP_F1), 4)))
-print('stdF1: ' + str(round(np.std(OVERLAP_F1), 4)))
-print('AP_Scores: \n', res)
-print('mean_AP_Score: ' + str(round(np.mean(res), 4)))
-print('std_AP_Score: ' + str(round(np.std(res), 4)))
+
 #
 #
 # # Plots

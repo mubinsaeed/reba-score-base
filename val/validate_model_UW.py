@@ -49,14 +49,14 @@ def eval(model):
             threepose, _, _, mask = mask_data([threepose], [labels_gt], [reba_gt], max_len, mask_value=-1)
             x = Variable(torch.Tensor(threepose)).float().cuda()
             score, reba_pre = model(x)
-            score = unmask(score.cpu().numpy(), mask)
+            #score = unmask(score.cpu().numpy(), mask)
             reba_pre = unmask(reba_pre.cpu().numpy(), mask)
 
             scorelist = [score]
             rebalist = [reba_pre]
-            ll = np.asarray(labels_gt)
-            lp = np.asarray([item for sublist in scorelist for item in sublist])
-            llp = np.argmax(lp.squeeze(), axis=1)
+           # ll = np.asarray(labels_gt)
+           # lp = np.asarray([item for sublist in scorelist for item in sublist])
+           # llp = np.argmax(lp.squeeze(), axis=1)
             reba_pre = np.asarray([item for sublist in rebalist for item in sublist]).squeeze()
             coef, p = spearmanr(reba_pre, reba_gt)
             coef_list.append(100 * coef)
@@ -68,19 +68,19 @@ def eval(model):
             else:
                 print('Samples are correlated (reject H0) p=%.3f' % p)
             MSE.append(((reba_pre - reba_gt) ** 2).mean(axis=0))
-            labellist.append(ll)
-            predlist.append(lp.squeeze())
-            listpred_for_CM.append(llp)
+            #labellist.append(ll)
+           # predlist.append(lp.squeeze())
+            #listpred_for_CM.append(llp)
             reba_pre_list.append(reba_pre)
             reba_gt_list.append(reba_gt)
-            EDIT.append(edit_score(llp, ll))
-            OVERLAP_F1.append(overlap_f1(llp, ll, n_classes=num_class))
+            #EDIT.append(edit_score(llp, ll))
+           # OVERLAP_F1.append(overlap_f1(llp, ll, n_classes=num_class))
 
-        flat_listlabel = [item for sublist in labellist for item in sublist]
-        flat_listpred = [item for sublist in predlist for item in sublist] # scores
-        flat_listpred_for_CM = [item for sublist in listpred_for_CM for item in sublist] # label class
-        result = compute_class_ap(np.asarray(flat_listpred), np.asarray(flat_listlabel))
-        return listpred_for_CM, labellist, flat_listpred_for_CM,  flat_listlabel, flat_listpred, reba_gt_list, reba_pre_list, result, coef_list, EDIT, OVERLAP_F1, MSE
+       # flat_listlabel = [item for sublist in labellist for item in sublist]
+       # flat_listpred = [item for sublist in predlist for item in sublist] # scores
+        #flat_listpred_for_CM = [item for sublist in listpred_for_CM for item in sublist] # label class
+       # result = compute_class_ap(np.asarray(flat_listpred), np.asarray(flat_listlabel))
+        return listpred_for_CM, labellist, 0,  0, 0, reba_gt_list, reba_pre_list, 0, coef_list, EDIT, OVERLAP_F1, MSE
 
 
 
@@ -106,7 +106,7 @@ def val(generator, model, MT_losses):
             loss_class, loss_reg, loss = MT_losses(local_im, [local_labels, reba_gt])
             losses = losses + loss.cpu().data.numpy()
             losses_reg = losses_reg + loss_reg.cpu().data.numpy()
-            losses_class = losses_class + loss_class.cpu().data.numpy()
+            losses_class = 0
     model.train()
     return losses, losses_reg, losses_class
 
@@ -132,31 +132,31 @@ def bestval(generator, max_len, model, n_class):
             threepose, _, _, mask = mask_data([threepose], [labels_gt], [reba_gt], max_len, mask_value=-1)
             x = Variable(torch.Tensor(threepose)).float().cuda()
             score, reba_pre = model(x)
-            score = unmask(score.cpu().numpy(), mask)
+            score = 0
             reba_pre = unmask(reba_pre.cpu().numpy(), mask)
             scorelist = [score]
             rebalist = [reba_pre]
 
-            ll = np.asarray(labels_gt)
-            lp = np.asarray([item for sublist in scorelist for item in sublist])
-            llp = np.argmax(lp.squeeze(), axis=1)
-            EDIT.append(edit_score(llp, ll))
-            OVERLAP_F1.append(overlap_f1(llp, ll, n_classes=n_class))
+           # ll = np.asarray(labels_gt)
+           # lp = np.asarray([item for sublist in scorelist for item in sublist])
+           # llp = np.argmax(lp.squeeze(), axis=1)
+          #  EDIT.append(edit_score(llp, ll))
+           # OVERLAP_F1.append(overlap_f1(llp, ll, n_classes=n_class))
             reba_pre = np.asarray([item for sublist in rebalist for item in sublist]).squeeze()
             MSE.append(((reba_pre - reba_gt) ** 2).mean(axis=0))
             coef, p = spearmanr(reba_pre, reba_gt)
             spearmanr_list.append([coef, p])
-            labellist.append(ll)
-            predlist.append(lp.squeeze())
-            listpred_for_CM.append(llp)
-        flat_listlabel = [item for sublist in labellist for item in sublist]
-        flat_listpred = [item for sublist in predlist for item in sublist]
+            #labellist.append(ll)
+          #  predlist.append(lp.squeeze())
+          #  listpred_for_CM.append(llp)
+        #flat_listlabel = [item for sublist in labellist for item in sublist]
+       # flat_listpred = [item for sublist in predlist for item in sublist]
         # flat_listpred_for_CM = [item for sublist in listpred_for_CM for item in sublist]
-        result = compute_class_ap(np.asarray(flat_listpred), np.asarray(flat_listlabel))
-    conf_mat, class_accuracy = compute_confusion_matrix(n_class, generator, model)
+      #  result = compute_class_ap(np.asarray(flat_listpred), np.asarray(flat_listlabel))
+    #conf_mat, class_accuracy = compute_confusion_matrix(n_class, generator, model)
     # conf_mat2 = confusion_matrix(flat_listlabel, flat_listpred_for_CM)
     model.train()
-    return result, EDIT, OVERLAP_F1, MSE, conf_mat, class_accuracy, spearmanr_list
+    return 0, EDIT, OVERLAP_F1, MSE, 0, 0, spearmanr_list
 
 
 def check(tensor_):
@@ -185,33 +185,33 @@ def show_results(lr, epoch, vallosses, OUTPUTFILE, CM_dir, generator_val, max_le
     meanresult.append(['lr', lr])
     meanresult.append(['epoch', epoch])
     meanresult.append(['vallosses', vallosses])
-    for k in result.keys():
-        meanresult.append(result[k])
+   # for k in result.keys():
+      #  meanresult.append(result[k])
     # meanresult.append(['meanresult',np.mean(meanresult[3:])])
     # meanresult.append(['meanEdit',np.mean(ed)])
     # meanresult.append(['meanF1',np.mean(f1)])
     output_file = open(config_exp['log_dir'] + 'maps_' + OUTPUTFILE, 'a')
     output_file.write('\n------------------\n')
     output_file.write('Saved Epoch: ' + str(epoch) + ' Valloss: ' + str(round(vallosses, 4)) + '\n')
-    output_file.write('mean_AP_Score: ' + str(round(np.mean(meanresult[3:]), 4)) + '\n')
-    output_file.write('std_AP_Score: ' + str(round(np.std(meanresult[3:]), 4)) + '\n')
-    output_file.write('meanEdit: ' + str(round(np.mean(ed), 4)) + '\n')
-    output_file.write('stdEdit: ' + str(round(np.std(ed), 4)) + '\n')
+  #  output_file.write('mean_AP_Score: ' + str(round(np.mean(meanresult[3:]), 4)) + '\n')
+  #  output_file.write('std_AP_Score: ' + str(round(np.std(meanresult[3:]), 4)) + '\n')
+  #  output_file.write('meanEdit: ' + str(round(np.mean(ed), 4)) + '\n')
+  #  output_file.write('stdEdit: ' + str(round(np.std(ed), 4)) + '\n')
     output_file.write('meanF1: ' + str(round(np.mean(f1), 4)) + '\n')
     output_file.write('stdF1: ' + str(round(np.std(f1), 4)) + '\n')
     output_file.write('meanMSE: ' + str(round(np.mean(MSE), 4)) + '\n')
     output_file.write('stdMSE: ' + str(round(np.std(MSE), 4)) + '\n')
     output_file.write('spearmanr (coef, p): ' + str(spearmanr_list) + '\n')
     output_file.write('loss weights: ' + str(mt_loss.eta.data) + '\n')
-    output_file.write('class_accuracy: ')
-    for i, item in enumerate(list(class_accuracy)):
+   # output_file.write('class_accuracy: ')
+   # for i, item in enumerate(list(class_accuracy)):
         # output_file.writelines(str(i) + ": ")
-        output_file.writelines(str(round(item, 4)) + " ")
+    #    output_file.writelines(str(round(item, 4)) + " ")
     output_file.write('\n')
-    output_file.write('class_AP_Score: ')
-    for i, item in enumerate(meanresult[3:]):
+  #  output_file.write('class_AP_Score: ')
+  #  for i, item in enumerate(meanresult[3:]):
         # output_file.writelines(str(i) + ": ")
-        output_file.writelines(str(round(item, 4)) + " ")
+    #    output_file.writelines(str(round(item, 4)) + " ")
     output_file.write('\n')
     # output_file.write(str(meanresult) + '\n')
     output_file.close()

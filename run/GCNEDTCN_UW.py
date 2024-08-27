@@ -65,20 +65,20 @@ def train(generator_train, generator_val, model_, mt_losses, optimizer_, lr_):
             for p in mt_losses.eta:
                 p.data.clamp_(0.5)
             losses = losses + loss.cpu().data.numpy()
-            losses_class = losses_class + loss_class.cpu().data.numpy()
+            losses_class = 0
             losses_reg = losses_reg + loss_reg.cpu().data.numpy()
         vallosses, vallosses_reg, vallosses_class = val(generator_val, model_, mt_losses)
 
         print(epoch, ': Train: ', np.round(losses/stepp, 4), ' Val: ', np.round(vallosses, 4), ' Train_class: ',
-              np.round(losses_class/stepp, 4), ' Train_reg: ', np.round(losses_reg/stepp, 4), ' Val_class: ', np.round(vallosses_class, 4),
+              losses_class, ' Train_reg: ', np.round(losses_reg/stepp, 4), ' Val_class: ', vallosses_class,
               ' Val_reg: ', np.round(vallosses_reg, 4))
         writer.add_scalar('Training/Epoch Loss Reg', losses_reg.item(), global_step=epoch)
         writer.add_scalar('Validation/Epoch Loss Reg', vallosses_reg.item(), global_step=epoch)
         writer.flush()
         output_file.write(
             'EPOCH: %02d\t TrainLoss: %0.04f \t ValLoss: %0.04f \t Train_class: %0.04f \t Train_reg: %0.04f \t Val_class: %0.04f \t Val_reg: %0.04f\n' % (
-                epoch, np.round(losses/stepp, 4), np.round(vallosses, 4), np.round(losses_class/stepp, 4), np.round(losses_reg/stepp, 4),
-                np.round(vallosses_class, 4), np.round(vallosses_reg, 4)))
+                epoch, np.round(losses/stepp, 4), np.round(vallosses, 4), losses_class, np.round(losses_reg/stepp, 4),
+                vallosses_class, np.round(vallosses_reg, 4)))
 
         output_file.close()
         # early_stopping needs the validation loss to check if it has decresed,
@@ -150,7 +150,7 @@ for lr in config_exp['LR']:
     model.apply(weightinit)
 
     if config_exp['loss_reg'] == 'MSE' or config_exp['loss_reg'] == 'L1' or config_exp['loss_reg'] == 'SmoothL1':
-        MT_losses = MultiTask2Loss(model=model, loss_fn=criterion_class + criterion_reg).cuda()
+        MT_losses = MultiTask2Loss(model=model, loss_fn= criterion_reg).cuda()
     elif config_exp['loss_reg'] == 'MSEL1' or config_exp['loss_reg'] == 'MSESmoothL1':
         MT_losses = MultiTask3Loss(model=model, loss_fn=criterion_class + criterion_reg).cuda()
 
