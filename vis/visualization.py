@@ -36,7 +36,7 @@ classes = [
 
 # base
 EXP_name = 'base'
-CHECKPOINT_PATH =  '../0.0005_MTL-Emb_output.pt'
+CHECKPOINT_PATH =  ('../run/outputs/UW/checkpoints/0.0005_MTL-Emb_output.pt')
 checkpoint = torch.load(CHECKPOINT_PATH)
 n_nodes = [50, 50, 50, 50]
 model = gcnEdtcnREBA_emb(hidden=n_nodes, kernel_size=4).cuda()

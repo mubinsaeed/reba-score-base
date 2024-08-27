@@ -46,11 +46,11 @@ class MultiTask2Loss(nn.Module):
 
     def forward(self, input, targets):
         score, reba_pre = self.model(input)
-        loss_class = self.eta[0] * self.loss_fn[0](score[targets[0] != -1].view(-1, num_class),
+        loss_class = 0 * self.eta[0] * self.loss_fn[0](score[targets[0] != -1].view(-1, num_class),
                                                    targets[0][targets[0] != -1].view(-1))
         loss_reg = self.eta[1] * self.loss_fn[1](reba_pre[targets[1] != -1].view(-1),
                                                  targets[1][targets[1] != -1].view(-1))
-        total_loss = loss_class + loss_reg
+        total_loss =  loss_reg
         return loss_class, loss_reg, total_loss.sum()
 
 class MultiTask3Loss(nn.Module):
