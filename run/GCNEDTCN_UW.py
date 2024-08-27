@@ -62,8 +62,8 @@ def train(generator_train, generator_val, model_, mt_losses, optimizer_, lr_):
             optimizer_.zero_grad()
             loss.backward()
             optimizer_.step()
-           # for p in mt_losses.eta:
-             #   p.data.clamp_(0.5)
+            for p in mt_losses.eta:
+                p.data.clamp_(0.5)
             losses = losses + loss.cpu().data.numpy()
             losses_class = losses_class + loss_class.cpu().data.numpy()
             losses_reg = losses_reg + loss_reg.cpu().data.numpy()

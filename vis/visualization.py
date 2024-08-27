@@ -36,7 +36,7 @@ classes = [
 
 # base
 EXP_name = 'base'
-CHECKPOINT_PATH =  '../run/outputs/UW/checkpoints/5e-05_regression_output.pt'
+CHECKPOINT_PATH =  '../run/outputs/UW/checkpoints/0.001_regression_output.pt'
 checkpoint = torch.load(CHECKPOINT_PATH)
 n_nodes = [50, 50, 50, 50]
 model = gcn_reg(hidden=n_nodes, kernel_size=4).cuda()

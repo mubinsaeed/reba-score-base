@@ -174,7 +174,7 @@ def show_results(lr, epoch, vallosses, OUTPUTFILE, CM_dir, generator_val, max_le
    # print(colored('meanEdit: ' + str(round(np.mean(ed), 4)), 'cyan'))
    # print(colored('meanF1: ' + str(round(np.mean(f1), 4)), 'cyan'))
     print(colored('meanMSE: ' + str(round(np.mean(MSE), 4)), 'cyan'))
-   # print(colored('loss weights: ' + str(mt_loss.eta.data), 'cyan'))
+    print(colored('loss weights: ' + str(mt_loss.eta.data), 'cyan'))
     # print('class_accuracy: ', class_accuracy)
     # print(conf_mat)
     # plt.figure(figsize=(NUMBER_OF_CLASSES, NUMBER_OF_CLASSES))
@@ -203,8 +203,8 @@ def show_results(lr, epoch, vallosses, OUTPUTFILE, CM_dir, generator_val, max_le
     output_file.write('meanMSE: ' + str(round(np.mean(MSE), 4)) + '\n')
     output_file.write('stdMSE: ' + str(round(np.std(MSE), 4)) + '\n')
     output_file.write('spearmanr (coef, p): ' + str(spearmanr_list) + '\n')
- #   output_file.write('loss weights: ' + str(mt_loss.eta.data) + '\n')
-    output_file.write('class_accuracy: ')
+    output_file.write('loss weights: ' + str(mt_loss.eta.data) + '\n')
+    #output_file.write('class_accuracy: ')
  #   for i, item in enumerate(list(class_accuracy)):
         # output_file.writelines(str(i) + ": ")
       #  output_file.writelines(str(round(item, 4)) + " ")
@@ -216,7 +216,7 @@ def show_results(lr, epoch, vallosses, OUTPUTFILE, CM_dir, generator_val, max_le
     #output_file.write('\n')
     # output_file.write(str(meanresult) + '\n')
     output_file.close()
-    return 1
+    return mt_loss.eta.data
 
 
 class EarlyStopping:
@@ -258,8 +258,8 @@ class EarlyStopping:
             self.counter = 0
             eta = show_results(lr, epoch, val_loss, outputfile, CM_dir, generator_val, temporal_len, model, mt_losses,
                                n_classes)
-            #if check(eta) == True:
-               # self.early_stop = True
+            if check(eta) == True:
+                self.early_stop = True
 
     def save_checkpoint(self, val_loss, model, dir_out, outputfile):
         '''Saves model when validation loss decrease.'''
