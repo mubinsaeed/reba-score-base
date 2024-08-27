@@ -48,15 +48,15 @@ def eval(model):
             reba_gt = np.loadtxt(reba_scores_loc + seq + '.txt')
             threepose, _, _, mask = mask_data([threepose], [labels_gt], [reba_gt], max_len, mask_value=-1)
             x = Variable(torch.Tensor(threepose)).float().cuda()
-            score, reba_pre = model(x)
-            score = unmask(score.cpu().numpy(), mask)
+            reba_pre, _ = model(x)
+            #score = unmask(score.cpu().numpy(), mask)
             reba_pre = unmask(reba_pre.cpu().numpy(), mask)
 
-            scorelist = [score]
+            #scorelist = [score]
             rebalist = [reba_pre]
-            ll = np.asarray(labels_gt)
-            lp = np.asarray([item for sublist in scorelist for item in sublist])
-            llp = np.argmax(lp.squeeze(), axis=1)
+           # ll = np.asarray(labels_gt)
+           # lp = np.asarray([item for sublist in scorelist for item in sublist])
+           # llp = np.argmax(lp.squeeze(), axis=1)
             reba_pre = np.asarray([item for sublist in rebalist for item in sublist]).squeeze()
             coef, p = spearmanr(reba_pre, reba_gt)
             coef_list.append(100 * coef)
@@ -68,19 +68,19 @@ def eval(model):
             else:
                 print('Samples are correlated (reject H0) p=%.3f' % p)
             MSE.append(((reba_pre - reba_gt) ** 2).mean(axis=0))
-            labellist.append(ll)
-            predlist.append(lp.squeeze())
-            listpred_for_CM.append(llp)
+         #   labellist.append(ll)
+          #  predlist.append(lp.squeeze())
+          #  listpred_for_CM.append(llp)
             reba_pre_list.append(reba_pre)
             reba_gt_list.append(reba_gt)
-            EDIT.append(edit_score(llp, ll))
-            OVERLAP_F1.append(overlap_f1(llp, ll, n_classes=num_class))
+         #   EDIT.append(edit_score(llp, ll))
+         #   OVERLAP_F1.append(overlap_f1(llp, ll, n_classes=num_class))
 
-        flat_listlabel = [item for sublist in labellist for item in sublist]
-        flat_listpred = [item for sublist in predlist for item in sublist] # scores
-        flat_listpred_for_CM = [item for sublist in listpred_for_CM for item in sublist] # label class
-        result = compute_class_ap(np.asarray(flat_listpred), np.asarray(flat_listlabel))
-        return listpred_for_CM, labellist, flat_listpred_for_CM,  flat_listlabel, flat_listpred, reba_gt_list, reba_pre_list, result, coef_list, EDIT, OVERLAP_F1, MSE
+        #flat_listlabel = [item for sublist in labellist for item in sublist]
+       # flat_listpred = [item for sublist in predlist for item in sublist] # scores
+       # flat_listpred_for_CM = [item for sublist in listpred_for_CM for item in sublist] # label class
+      #  result = compute_class_ap(np.asarray(flat_listpred), np.asarray(flat_listlabel))
+        return  reba_gt_list, reba_pre_list, coef_list, MSE
 
 
 
